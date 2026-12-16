@@ -1,0 +1,25 @@
+# Local Python environments
+.venv/
+venv/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Local editor settings
+.idea/
+.vscode/
+
+# Local input data and generated results
+input/*
+output/*
+
+# Plots or prepared data created in the project root
+/*.svg
+/df_prepared.csv
