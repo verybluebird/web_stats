@@ -110,38 +110,39 @@ def pca(df, features):
     if 'targets' not in st.session_state:
         st.session_state.targets = targets
 
-    '''if (st.button("Change labels")):
+    if (st.button("Change labels")):
         new_labels = []*len(targets)
         for t in targets:
+            t.rstrip()
             if t == "1":
-                new_labels.append( "B. subtilis 1/8 на L среде")
+                new_labels.append( "B. subtilis 1/8 on L medium")
             elif t == "2":
-                new_labels.append("Стерильная L среда ")
+                new_labels.append("Sterile L medium ")
             elif t == "3":
-                new_labels.append( "B. subtilis 1/8 на ФБ")
+                new_labels.append( "B. subtilis 1/8 on FB")
             elif t == "4":
-                new_labels.append( "В. atrophaeus 7 на ФБ ")
+                new_labels.append( "В. atrophaeus 7 on FB ")
             elif t == "5":
-                new_labels.append( "B. subtilis 1/8 + B. atrophaeus 7 на ФБ")
+                new_labels.append( "B. subtilis 1/8 + B. atrophaeus 7 on FB")
             elif t == "7":
-                new_labels.append( "L. paraplantarum на ФЛ")
+                new_labels.append( "L. paraplantarum on FL")
             elif t == "8":
-                new_labels.append( "L. plantarum 8 на ФЛ")
+                new_labels.append( "L. plantarum 8 on FL")
             elif t == "9":
-                new_labels.append( "L. plantarum 9 на ФЛ")
+                new_labels.append( "L. plantarum 9 on FL")
             elif t == "6":
-                new_labels.append( "Среда ФБ")
+                new_labels.append( "FB medium")
             elif t == "10":
-                new_labels.append( "L. paraplantarum + L. plantarum 8 \n + L. plantarum 9 на ФЛ")
+                new_labels.append( "L. paraplantarum + L. plantarum 8 \n + L. plantarum 9 on FL")
             elif t == "11":
-                new_labels.append( "ФЛ")
+                new_labels.append( "FL medium")
             elif t == "LP_T":
-                new_labels.append("L. plantarum T на MRS")
+                new_labels.append("L. plantarum T on MRS")
             elif t == "LP_8":
-                new_labels.append("L. plantarum 8 на MRS")
+                new_labels.append("L. plantarum 8 on MRS")
             elif t == "LP_9":
-                new_labels.append("L. plantarum 9 на MRS")
-        st.session_state.targets = new_labels'''
+                new_labels.append("L. plantarum 9 on MRS")
+        st.session_state.targets = new_labels
 
     if len(targets)>1 and st.button("Draw PCA"):
         num_lines = len(targets)
@@ -172,7 +173,7 @@ def pca(df, features):
             # ax.confidence_ellipse(x, y, edgecolor='blue', label='Built-in 95%', n_std=2.0)
 
         # ax.legend(targets)
-        ax.legend(st.session_state.targets,loc='center left', bbox_to_anchor=(1, 0.5), fontsize='large')
+        ax.legend(st.session_state.targets,loc=0, bbox_to_anchor=(1, 0.5), fontsize='large')
         ax.grid()
         st.pyplot(fig)
         # if st.button("Save figure"):
@@ -181,3 +182,5 @@ def pca(df, features):
         path = str("pca") + "_" + str(targets) + date_time+".svg"
         out_fig = fig.savefig(path, bbox_inches="tight")
         # st.download_button('Download SVG', out_fig, file_name=path, mime='image/svg+xml')
+
+
