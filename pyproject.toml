@@ -7,7 +7,17 @@ authors = [
     { name = "Juliya Zatolockaya", email = "zatolockaya14@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "altair<5",
+    "matplotlib",
+    "matplotlib-venn",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+    "standard-imghdr",
+    "streamlit==1.55.0",
+]
 
 [project.scripts]
 web-stats = "web_stats:main"
