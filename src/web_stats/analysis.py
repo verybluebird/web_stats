@@ -437,7 +437,8 @@ def run_analysis():
                 columns=["p-value"],
                 index=measurement_columns(st.session_state.df),
             )
-            draw_box_plot_3more(sub_dfs, test_df, groups)
+            if len(groups) >= 3:
+                draw_box_plot_3more(sub_dfs, test_df, groups)
         elif number_of_groups == "1":
             gr1 = st.selectbox(
                 "Select a group",  # Label for the widget
