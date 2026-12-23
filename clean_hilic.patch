@@ -1,0 +1,129 @@
+--- a/src/web_stats/preprocessing.py
++++ b/src/web_stats/preprocessing.py
+@@ -1,3 +1,5 @@
++import re
++
+ import pandas as pd
+ import numpy as np
+ from scipy.interpolate import UnivariateSpline
+@@ -8,6 +10,13 @@
+
+ global df
+
++# Text that the instrument software appends to measurement column names.
++COLUMN_SUFFIXES = (" Min Quantification",)
++# Chromatography tag at the end of sample names, e.g. "B_9 (1) (RP)" or "QC-0 (HILIC_MRM)".
++MODES = ("RP", "HILIC")
++_MODE_TAG = re.compile(r"\s*\(\s*(?P<tag>RP|HILIC(?:_MRM)?)\s*\)", re.IGNORECASE)
++
++
+ SELECTABLE_OPERATIONS = (
+     "Clean",
+     "Drop N/A columns",
+@@ -191,10 +200,49 @@
+     return df_res
+
+
+-def clean_dataframe(df):
+-    """Reshape an RP export into Sample, Group, and measurement columns."""
++def detect_mode(samples):
++    """Return "RP", "HILIC" or None according to the tags in raw sample names."""
++    tags = (
++        pd.Series(samples, dtype="string")
++        .str.extractall(_MODE_TAG)["tag"]
++        .str.upper()
++        .map(lambda tag: "HILIC" if tag.startswith("HILIC") else "RP")
++    )
++    found = set(tags)
++    if len(found) > 1:
++        raise ValueError("Sample names mix RP and HILIC tags")
++    return found.pop() if found else None
++
++
++def normalize_sample_names(values):
++    """Remove the RP/HILIC tag and tidy spaces, so one sample has one name in every file."""
++    return (
++        pd.Series(values, dtype="string")
++        .str.replace(_MODE_TAG, "", regex=True)
++        .str.replace(r"\s+", " ", regex=True)
++        .str.strip()
++    )
++
++
++def _strip_column_suffixes(column):
++    for suffix in COLUMN_SUFFIXES:
++        column = column.removesuffix(suffix)
++    return column
++
++
++def clean_dataframe(df, mode=None):
++    """Reshape an RP or HILIC export into Sample, Group, and measurement columns.
++
++    If mode ("RP" or "HILIC") is given, the sample-name tags must not belong to the
++    other mode; files without any tag (already cleaned CSVs) are accepted.
++    """
++    if mode is not None:
++        mode = str(mode).upper()
++        if mode not in MODES:
++            raise ValueError(f"mode must be one of {MODES}, not {mode!r}")
++
+     cleaned = df.copy()
+-    renamed = [column.removesuffix(" Min Quantification") for column in cleaned.columns]
++    renamed = [_strip_column_suffixes(column) for column in cleaned.columns]
+     if len(renamed) != len(set(renamed)):
+         raise ValueError("Cleaning would create duplicate measurement column names")
+     cleaned.columns = renamed
+@@ -206,13 +254,14 @@
+     if "Sample" not in cleaned.columns:
+         raise ValueError("Input needs a Sample or Replicate column")
+
+-    cleaned["Sample"] = (
+-        cleaned["Sample"]
+-        .astype("string")
+-        .str.strip()
+-        .str.replace(r"\s*\(RP\)\s*$", "", regex=True)
+-        .str.strip()
+-    )
++    raw_samples = cleaned["Sample"].astype("string")
++    found = detect_mode(raw_samples)
++    if mode is not None and found not in (None, mode):
++        raise ValueError(
++            f"Expected {mode} samples, but the sample names are tagged {found}"
++        )
++
++    cleaned["Sample"] = normalize_sample_names(raw_samples)
+     if "Group" not in cleaned.columns:
+         sample = cleaned["Sample"]
+         qc = sample.str.fullmatch(r"QC[-_]\d+", na=False)
+@@ -415,7 +464,7 @@
+             prepared[column] = prepared[column].mask(prepared[column].eq(missing_value))
+
+     if "Clean" in selected:
+-        renamed = sum(column.endswith(" Min Quantification") for column in df.columns)
++        renamed = sum(_strip_column_suffixes(column) != column for column in df.columns)
+         qc_rows = int(prepared["Group"].eq("QC").sum())
+         reports.append(
+             f"Clean: {len(prepared)} rows ({qc_rows} QC), {len(columns)} measurements; "
+--- a/src/web_stats/uploads.py
++++ b/src/web_stats/uploads.py
+@@ -6,7 +6,7 @@
+ import pandas as pd
+ import numpy as np
+
+-from web_stats.preprocessing import prepare_df
++from web_stats.preprocessing import normalize_sample_names, prepare_df
+
+
+ def reset_analysis_state(state):
+@@ -41,10 +41,7 @@
+
+
+ def _sample_keys(values):
+-    return (
+-        values.astype("string").str.strip()
+-        .str.replace(r"\s*\(RP\)\s*$", "", regex=True).str.strip()
+-    )
++    return normalize_sample_names(values.astype("string"))
+
+
+ def merge_injection_order(source, order_file):

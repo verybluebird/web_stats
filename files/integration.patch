@@ -1,0 +1,26 @@
+--- a/src/web_stats/app.py	2026-12-16 16:42:01.000000000 +0000
++++ b/src/web_stats/app.py	2026-12-17 06:45:56.978355770 +0000
+@@ -12,6 +12,7 @@
+     perform_test,
+ )
+ from web_stats.plots.pca import draw_pca
++from web_stats.plots.urf import draw_urf
+ from web_stats.plots.box import draw_box_plot, draw_box_plot_3more
+ from web_stats.interface import line, yes_callback
+ from web_stats.plots.venn import venn
+@@ -274,3 +275,5 @@
+     if pca_df is not None:
+         line(10)
+         draw_pca(pca_df, measurement_columns(pca_df))
++        line(10)
++        draw_urf(pca_df, measurement_columns(pca_df))
+--- a/src/web_stats/uploads.py	2026-12-16 16:13:31.000000000 +0000
++++ b/src/web_stats/uploads.py	2026-12-17 06:45:56.978594385 +0000
+@@ -12,7 +12,7 @@
+ def reset_analysis_state(state):
+     state["normal"] = 0
+     state["significant_metabolites"] = []
+-    for key in ("statistics", "step", "targets", "pca_selected_targets"):
++    for key in ("statistics", "step", "targets", "pca_selected_targets", "urf_run"):
+         if key in state:
+             del state[key]

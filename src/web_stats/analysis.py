@@ -75,7 +75,7 @@ def run_analysis():
     merged_source = None
     if source_choice == "Uploaded single table":
         chosen = st.file_uploader(
-            "Upload data",
+            "Upload data *",
             type="csv",
             key="analysis_single_upload",
         )
@@ -87,7 +87,7 @@ def run_analysis():
             uploaded_file.name = st.session_state.single_upload_name
             st.caption(f"Loaded: {uploaded_file.name}")
         order_file = st.file_uploader(
-            "Upload injection order (optional CSV)",
+            "Upload injection order (optional)",
             type="csv",
             key="injection_order_file",
         )
